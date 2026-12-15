@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mon Puzzle" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FF6B9D" />
+  <title>Mon Monde Puzzle</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23FF7EB3'/%3E%3Cpath d='M256 120 l34 70 78 11 -56 55 13 77 -69-36 -69 36 13-77 -56-55 78-11z' fill='%23FFE66D'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="theme-feerique">
+
+  <!-- DÉCOR VIVANT D'ARRIÈRE-PLAN -->
+  <div id="living-sky" class="living-sky" aria-hidden="true">
+    <div id="sky-stars" class="sky-stars"></div>
+    <button type="button" id="interactive-sun" class="sky-object sun-btn" aria-label="Soleil">
+      <svg viewBox="0 0 120 120">
+        <g class="sun-rays">
+          <circle cx="60" cy="60" r="46" fill="none" stroke="#FFD166" stroke-width="10" stroke-dasharray="10 14" stroke-linecap="round"/>
+        </g>
+        <circle cx="60" cy="60" r="32" fill="#FFE66D" stroke="#F77F00" stroke-width="4"/>
+        <circle cx="49" cy="55" r="4" fill="#3D2C2E"/>
+        <circle cx="71" cy="55" r="4" fill="#3D2C2E"/>
+        <circle cx="43" cy="63" r="5" fill="#FF8FA3" opacity="0.7"/>
+        <circle cx="77" cy="63" r="5" fill="#FF8FA3" opacity="0.7"/>
+        <path d="M51 66 Q60 76 69 66" stroke="#3D2C2E" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <button type="button" class="sky-object cloud-btn cloud-1" data-cloud="1" aria-label="Nuage magique 1">
+      <svg viewBox="0 0 160 90">
+        <path d="M35 72 H125 A22 22 0 0 0 125 28 A32 32 0 0 0 65 20 A26 26 0 0 0 35 72 Z" fill="#FFFFFF" opacity="0.92"/>
+      </svg>
+    </button>
+
+    <button type="button" class="sky-object cloud-btn cloud-2" data-cloud="2" aria-label="Nuage magique 2">
+      <svg viewBox="0 0 160 90">
+        <path d="M35 72 H125 A22 22 0 0 0 125 28 A32 32 0 0 0 65 20 A26 26 0 0 0 35 72 Z" fill="#FFFFFF" opacity="0.88"/>
+      </svg>
+    </button>
+
+    <div id="falling-stars-layer" class="falling-stars-layer"></div>
+  </div>
+
+  <!-- MASCOTTE INTERACTIVE PERMANENTE -->
+  <button type="button" id="mascot-btn" class="mascot-container" aria-label="Mascotte Étoile">
+    <div id="mascot-bubble" class="mascot-bubble hidden">✨</div>
+    <svg id="mascot-svg" viewBox="0 0 140 140" class="mascot-svg">
+      <!-- Oreilles de chaton-étoile -->
+      <path d="M36 46 L26 16 L58 32 Z" fill="#FFD166" stroke="#E07A00" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M104 46 L114 16 L82 32 Z" fill="#FFD166" stroke="#E07A00" stroke-width="4" stroke-linejoin="round"/>
+      <!-- Corps étoile -->
+      <path d="M70 18 L86 48 L120 53 L95 77 L101 111 L70 95 L39 111 L45 77 L20 53 L54 48 Z" fill="#FFE66D" stroke="#E07A00" stroke-width="4" stroke-linejoin="round"/>
+      <!-- Yeux -->
+      <circle cx="57" cy="64" r="5.5" fill="#2B2D42"/>
+      <circle cx="83" cy="64" r="5.5" fill="#2B2D42"/>
+      <circle cx="59" cy="62" r="2" fill="#FFFFFF"/>
+      <circle cx="85" cy="62" r="2" fill="#FFFFFF"/>
+      <!-- Joues -->
+      <ellipse cx="47" cy="73" rx="6" ry="4" fill="#FF758F" opacity="0.75"/>
+      <ellipse cx="93" cy="73" rx="6" ry="4" fill="#FF758F" opacity="0.75"/>
+      <!-- Sourire -->
+      <path id="mascot-mouth" d="M61 75 Q70 85 79 75" stroke="#2B2D42" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <!-- ==================== ÉCRAN 1 : ACCUEIL ==================== -->
+  <main id="screen-home" class="screen active">
+    <header class="top-bar">
+      <!-- Sélecteur de thèmes visuels par icônes -->
+      <div class="theme-dock" role="group" aria-label="Ambiances">
+        <button type="button" class="btn-marshmallow btn-icon theme-btn active" data-theme="theme-feerique" aria-label="Thème Féerique">🦄</button>
+        <button type="button" class="btn-marshmallow btn-icon theme-btn" data-theme="theme-foret" aria-label="Thème Forêt">🌿</button>
+        <button type="button" class="btn-marshmallow btn-icon theme-btn" data-theme="theme-ocean" aria-label="Thème Océan">🐳</button>
+        <button type="button" class="btn-marshmallow btn-icon theme-btn" data-theme="theme-nuit" id="btn-night-mode" aria-label="Mode Nuit">🌙</button>
+      </div>
+
+      <!-- Boutons Album Gommettes, Histoires & Coin Parents (Appui long 2.5s) -->
+      <div class="home-actions">
+        <button type="button" id="btn-open-stickers" class="btn-marshmallow btn-icon btn-gold" aria-label="Album de Gommettes">
+          ⭐<span id="sticker-count-badge" class="badge">0</span>
+        </button>
+        <button type="button" id="btn-open-stories" class="btn-marshmallow btn-icon btn-purple" aria-label="Boîte à Histoires">
+          📖
+        </button>
+        <button type="button" id="btn-parent-lock" class="btn-marshmallow btn-icon btn-lock hold-btn" data-hold-action="parents" aria-label="Coin Parents">
+          <svg class="hold-ring" viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="26" />
+          </svg>
+          <span>🔒</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- BANNIÈRE ANNIVERSAIRE DU JOUR (Masquée sauf le jour J) -->
+    <section id="birthday-banner" class="birthday-banner hidden">
+      <button type="button" id="btn-open-birthday" class="btn-marshmallow btn-birthday-hero">
+        <span class="bday-anim">🎂🎉</span>
+        <span id="birthday-banner-name" class="bday-title">Joyeux Anniversaire !</span>
+        <span class="bday-anim">🎈🎁</span>
+      </button>
+    </section>
+
+    <!-- SÉLECTEUR DE DIFFICULTÉ (1 À 4 ÉTOILES) -->
+    <section class="difficulty-bar" aria-label="Nombre de pièces">
+      <button type="button" class="btn-marshmallow diff-btn active" data-level="1" aria-label="1 étoile - 4 pièces">⭐</button>
+      <button type="button" class="btn-marshmallow diff-btn" data-level="2" aria-label="2 étoiles - 6 pièces">⭐⭐</button>
+      <button type="button" class="btn-marshmallow diff-btn" data-level="3" aria-label="3 étoiles - 9 pièces">⭐⭐⭐</button>
+      <button type="button" class="btn-marshmallow diff-btn" data-level="4" aria-label="4 étoiles - 12 pièces">⭐⭐⭐⭐</button>
+    </section>
+
+    <!-- SÉLECTEUR DE CATÉGORIES -->
+    <nav class="category-tabs" aria-label="Catégories">
+      <button type="button" class="btn-marshmallow cat-btn active" data-category="aventures" aria-label="Aventures">🏰</button>
+      <button type="button" class="btn-marshmallow cat-btn" data-category="educatif" aria-label="Alphabet et Chiffres">🔤</button>
+      <button type="button" class="btn-marshmallow cat-btn" data-category="famille" aria-label="Photos de Famille">👨‍👩‍👧‍👧</button>
+      <button type="button" class="btn-marshmallow cat-btn hidden" id="cat-btn-birthday" data-category="anniversaire" aria-label="Spécial Anniversaire">🎂</button>
+    </nav>
+
+    <!-- GRILLE DES PUZZLES -->
+    <section id="puzzle-grid" class="puzzle-grid" aria-label="Choix du puzzle"></section>
+  </main>
+
+  <!-- ==================== ÉCRAN 2 : PLATEAU DE JEU ==================== -->
+  <main id="screen-game" class="screen">
+    <header class="game-topbar">
+      <!-- Bouton Retour sécurisé par appui long 2.5s -->
+      <button type="button" id="btn-game-back" class="btn-marshmallow btn-icon btn-danger hold-btn" data-hold-action="home" aria-label="Retour au menu">
+        <svg class="hold-ring" viewBox="0 0 60 60">
+          <circle cx="30" cy="30" r="26" />
+        </svg>
+        <span>🏠</span>
+      </button>
+
+      <!-- Barre de progression en étoiles -->
+      <div id="game-progress-stars" class="game-progress-stars"></div>
+
+      <!-- Outils d'aide enfant -->
+      <div class="game-tools">
+        <button type="button" id="btn-toggle-ghost" class="btn-marshmallow btn-icon active" aria-label="Image modèle">👁️</button>
+        <button type="button" id="btn-magic-wand" class="btn-marshmallow btn-icon btn-gold" aria-label="Baguette magique">🪄</button>
+      </div>
+    </header>
+
+    <div id="game-arena" class="game-arena">
+      <!-- Cadre central du puzzle -->
+      <div id="board-wrapper" class="board-wrapper">
+        <canvas id="board-canvas"></canvas>
+        <div id="snap-flash" class="snap-flash"></div>
+      </div>
+
+      <!-- Pioche des pièces -->
+      <div id="tray-wrapper" class="tray-wrapper" aria-label="Pièces à placer"></div>
+    </div>
+
+    <!-- Couche libre pour le glisser-déposer fluide -->
+    <div id="drag-layer" class="drag-layer"></div>
+  </main>
+
+  <!-- ==================== MODALE 1 : VICTOIRE & BALLONS ==================== -->
+  <div id="modal-victory" class="modal hidden" role="dialog" aria-modal="true">
+    <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+    <div id="balloons-layer" class="balloons-layer"></div>
+
+    <div class="modal-card victory-card">
+      <div class="victory-sticker-reveal">
+        <canvas id="victory-thumb-canvas" width="220" height="220"></canvas>
+        <div class="sticker-star-burst">⭐</div>
+      </div>
+
+      <div class="victory-actions">
+        <button type="button" id="btn-victory-voice" class="btn-marshmallow btn-big btn-pink" aria-label="Écouter le message">
+          🔊 💖
+        </button>
+        <button type="button" id="btn-victory-trace" class="btn-marshmallow btn-big btn-gold hidden" aria-label="Tracer avec le doigt">
+          ✍️ ✨
+        </button>
+        <button type="button" id="btn-victory-story" class="btn-marshmallow btn-big btn-purple" aria-label="Écouter l'histoire">
+          📖 🪄
+        </button>
+        <button type="button" id="btn-victory-home" class="btn-marshmallow btn-big btn-green" aria-label="Continuer">
+          ▶️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE 2 : MINI-JEU TRACÉ AU DOIGT ==================== -->
+  <div id="modal-trace" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card trace-card">
+      <div class="trace-header">
+        <span id="trace-symbol-badge" class="trace-badge">A</span>
+        <button type="button" id="btn-trace-reset" class="btn-marshmallow btn-icon">🔄</button>
+        <button type="button" id="btn-trace-close" class="btn-marshmallow btn-icon btn-green">✅</button>
+      </div>
+      <div class="trace-canvas-box">
+        <canvas id="trace-canvas" width="500" height="500"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE 3 : BOÎTE À HISTOIRES & PONT ALEXA ==================== -->
+  <div id="modal-story" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card story-card">
+      <button type="button" id="btn-story-close" class="btn-marshmallow btn-icon btn-close-top">✖️</button>
+
+      <div id="story-selector" class="story-selector"></div>
+
+      <div id="story-reader" class="story-reader">
+        <canvas id="story-art-canvas" width="260" height="260"></canvas>
+        <h2 id="story-title" class="story-title"></h2>
+        <p id="story-text" class="story-text"></p>
+
+        <div class="story-controls">
+          <button type="button" id="btn-story-play" class="btn-marshmallow btn-big btn-purple">🔊</button>
+          <button type="button" id="btn-story-stop" class="btn-marshmallow btn-icon">⏹️</button>
+        </div>
+
+        <!-- Pont Alexa -->
+        <div class="alexa-bridge-box">
+          <div class="alexa-badge">🔵 Formule Magique Alexa</div>
+          <p id="alexa-phrase" class="alexa-phrase"></p>
+          <button type="button" id="btn-alexa-speak" class="btn-marshmallow btn-small btn-blue">🗣️ Écouter la formule</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE 4 : ALBUM DE GOMMETTES ==================== -->
+  <div id="modal-stickers" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card stickers-card">
+      <button type="button" id="btn-stickers-close" class="btn-marshmallow btn-icon btn-close-top">✖️</button>
+      <div class="stickers-header-icon">🏆 ⭐ 🏆</div>
+      <div id="stickers-album-grid" class="stickers-album-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE 5 : ÉCRAN ANNIVERSAIRE DU JOUR ==================== -->
+  <div id="modal-birthday" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card birthday-card">
+      <button type="button" id="btn-birthday-close" class="btn-marshmallow btn-icon btn-close-top">✖️</button>
+      <h2 id="birthday-modal-title" class="bday-modal-heading">🎂 Joyeux Anniversaire ! 🎂</h2>
+      <p class="bday-hint">👆 Touche les bougies pour les souffler !</p>
+      <canvas id="birthday-cake-canvas" width="420" height="360"></canvas>
+      <div class="bday-modal-actions">
+        <button type="button" id="btn-birthday-song" class="btn-marshmallow btn-big btn-pink">🎶 🎂</button>
+        <button type="button" id="btn-birthday-puzzle" class="btn-marshmallow btn-big btn-gold">🧩 🎁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE 6 : COIN PARENTS SÉCURISÉ ==================== -->
+  <div id="modal-parents" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card parents-card">
+      <div class="parents-header">
+        <h2>🔒 Coin Parents</h2>
+        <button type="button" id="btn-parents-close" class="btn-marshmallow btn-icon">✖️</button>
+      </div>
+
+      <div class="parents-scroll">
+        <!-- 1. Option forme des pièces -->
+        <section class="parent-section">
+          <h3>🧩 Type de découpe des pièces</h3>
+          <div class="parent-row">
+            <label class="toggle-pill">
+              <input type="checkbox" id="opt-classic-pieces" checked />
+              <span>Vraies pièces avec encoches (décocher = carrés simples)</span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 2. Studio Vocal Famille -->
+        <section class="parent-section">
+          <h3>🎙️ Studio Vocal Famille (Messages de félicitations)</h3>
+          <p class="parent-desc">Enregistrez un court message (max 8s). Il sera joué aléatoirement quand votre enfant réussit un puzzle !</p>
+          <div class="voice-slots">
+            <div class="voice-slot" data-slot="papa">
+              <span class="voice-label">👨 Papa</span>
+              <button type="button" class="btn-p btn-rec" data-slot="papa">⏺️ Enregistrer</button>
+              <button type="button" class="btn-p btn-play-rec" data-slot="papa" disabled>▶️ Écouter</button>
+              <button type="button" class="btn-p btn-del-rec" data-slot="papa" disabled>🗑️</button>
+            </div>
+            <div class="voice-slot" data-slot="maman">
+              <span class="voice-label">👩 Maman</span>
+              <button type="button" class="btn-p btn-rec" data-slot="maman">⏺️ Enregistrer</button>
+              <button type="button" class="btn-p btn-play-rec" data-slot="maman" disabled>▶️ Écouter</button>
+              <button type="button" class="btn-p btn-del-rec" data-slot="maman" disabled>🗑️</button>
+            </div>
+            <div class="voice-slot" data-slot="soeur">
+              <span class="voice-label">👧 Grande Sœur</span>
+              <button type="button" class="btn-p btn-rec" data-slot="soeur">⏺️ Enregistrer</button>
+              <button type="button" class="btn-p btn-play-rec" data-slot="soeur" disabled>▶️ Écouter</button>
+              <button type="button" class="btn-p btn-del-rec" data-slot="soeur" disabled>🗑️</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Album de Famille (4 photos max dans IndexedDB) -->
+        <section class="parent-section">
+          <h3>📸 Photos de Famille (jusqu'à 4 puzzles perso)</h3>
+          <p class="parent-desc">Importez des photos (ex. avec sa sœur). Elles sont stockées uniquement sur cet appareil.</p>
+          <label class="btn-p btn-upload">
+            ➕ Ajouter une photo
+            <input type="file" id="input-family-photo" accept="image/*" hidden />
+          </label>
+          <div id="parent-photos-list" class="parent-photos-list"></div>
+        </section>
+
+        <!-- 4. Calendrier des Anniversaires -->
+        <section class="parent-section">
+          <h3>🎂 Anniversaires de la Famille</h3>
+          <p class="parent-desc">Le jour J, l'écran d'accueil se transforme en fête et débloque le puzzle Gâteau !</p>
+          <div id="birthday-inputs" class="birthday-inputs">
+            <div class="bday-row">
+              <input type="text" id="bday-name-0" placeholder="Prénom Enfant" maxlength="20" />
+              <input type="date" id="bday-date-0" />
+            </div>
+            <div class="bday-row">
+              <input type="text" id="bday-name-1" placeholder="Prénom Sœur" maxlength="20" />
+              <input type="date" id="bday-date-1" />
+            </div>
+            <div class="bday-row">
+              <input type="text" id="bday-name-2" placeholder="Maman" maxlength="20" />
+              <input type="date" id="bday-date-2" />
+            </div>
+            <div class="bday-row">
+              <input type="text" id="bday-name-3" placeholder="Papa" maxlength="20" />
+              <input type="date" id="bday-date-3" />
+            </div>
+          </div>
+          <button type="button" id="btn-save-birthdays" class="btn-p btn-save">💾 Enregistrer les anniversaires</button>
+        </section>
+
+        <!-- 5. Guide Routines Alexa -->
+        <section class="parent-section">
+          <h3>🔵 Guide des Routines Alexa</h3>
+          <p class="parent-desc">Créez des routines dans votre application Amazon Alexa (« Quand je dis... ») avec ces phrases magiques :</p>
+          <ul id="alexa-routines-guide" class="alexa-guide-list"></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS DE L'APPLICATION (Ordre strict) -->
+  <script src="./illustrations.js"></script>
+  <script src="./stories.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
